@@ -175,6 +175,26 @@ nav {
   border-color: rgba(255,255,255,0.2) !important;
 }
 
+/* ── Language Switcher ── */
+.lang-switch {
+  display: flex; align-items: center; gap: 2px;
+  margin-left: 8px;
+  font-size: 13px; font-weight: 500;
+}
+.lang-switch button {
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  padding: 4px 8px; border-radius: 6px;
+  transition: all 0.2s ease-out;
+  color: var(--text-secondary); opacity: 0.5;
+}
+.lang-switch button.active {
+  opacity: 1; color: var(--text);
+  background: rgba(255,255,255,0.08);
+}
+.lang-switch button:hover:not(.active) { opacity: 0.8; }
+.lang-switch .lang-sep { color: rgba(255,255,255,0.15); user-select: none; }
+
 /* ── Section Commons ── */
 section { position: relative; }
 .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
@@ -903,9 +923,14 @@ footer {
 <nav>
   <div class="nav-logo"><img src="./logo.png" alt="Baller" class="nav-logo-img"><span class="nav-logo-text">Baller</span></div>
   <div class="nav-links">
-    <a href="#features">Features</a>
-    <a href="#how-it-works">How It Works</a>
-    <a href="#download" class="nav-cta">Download</a>
+    <a href="#features" data-i18n="nav_features">Features</a>
+    <a href="#how-it-works" data-i18n="nav_how">How It Works</a>
+    <a href="#download" class="nav-cta" data-i18n="nav_download">Download</a>
+    <div class="lang-switch">
+      <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+      <span class="lang-sep">/</span>
+      <button id="lang-zh" onclick="setLang('zh')">中文</button>
+    </div>
   </div>
 </nav>
 
@@ -919,17 +944,17 @@ footer {
   <div class="hero-content">
     <div class="hero-badge">
       <span class="badge-dot"></span>
-      AI-Powered Training
+      <span data-i18n="hero_badge">AI-Powered Training</span>
     </div>
-    <h1>Train Smarter.<br>Play Harder.</h1>
-    <p class="hero-sub">Your AI basketball trainer that builds personalized training plans around your game, your schedule, and your goals.</p>
+    <h1 data-i18n="hero_title">Train Smarter.<br>Play Harder.</h1>
+    <p class="hero-sub" data-i18n="hero_sub">Your AI basketball trainer that builds personalized training plans around your game, your schedule, and your goals.</p>
 
     <div class="hero-buttons">
       <a href="#" class="btn-primary">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-        Download on App Store
+        <span data-i18n="hero_cta">Download on App Store</span>
       </a>
-      <a href="#features" class="btn-ghost">Learn More</a>
+      <a href="#features" class="btn-ghost" data-i18n="hero_learn">Learn More</a>
     </div>
 
     <div class="hero-mockup">
@@ -939,16 +964,16 @@ footer {
           <div class="phone-screen-icon">
             <img src="./logo.png" alt="" style="width:36px;height:36px;border-radius:10px;">
           </div>
-          <div class="phone-screen-title">Today's Training</div>
-          <div class="phone-screen-sub">Ball Handling &middot; 45 min &middot; Medium</div>
+          <div class="phone-screen-title" data-i18n="phone_title">Today's Training</div>
+          <div class="phone-screen-sub" data-i18n="phone_sub">Ball Handling &middot; 45 min &middot; Medium</div>
           <div class="phone-screen-bars">
-            <div class="phone-bar-label"><span>3-Point Shooting</span><span>4/5</span></div>
+            <div class="phone-bar-label"><span data-i18n="phone_skill1">3-Point Shooting</span><span>4/5</span></div>
             <div class="phone-bar"><div class="phone-bar-fill" style="width:80%"></div></div>
-            <div class="phone-bar-label"><span>Ball Handling</span><span>3/5</span></div>
+            <div class="phone-bar-label"><span data-i18n="phone_skill2">Ball Handling</span><span>3/5</span></div>
             <div class="phone-bar"><div class="phone-bar-fill" style="width:60%"></div></div>
-            <div class="phone-bar-label"><span>Finishing</span><span>3/5</span></div>
+            <div class="phone-bar-label"><span data-i18n="phone_skill3">Finishing</span><span>3/5</span></div>
             <div class="phone-bar"><div class="phone-bar-fill" style="width:60%"></div></div>
-            <div class="phone-bar-label"><span>Defense</span><span>2/5</span></div>
+            <div class="phone-bar-label"><span data-i18n="phone_skill4">Defense</span><span>2/5</span></div>
             <div class="phone-bar"><div class="phone-bar-fill" style="width:40%"></div></div>
           </div>
         </div>
@@ -961,8 +986,8 @@ footer {
 <section class="features" id="features">
   <div class="features-glow" aria-hidden="true"></div>
   <div class="container">
-    <div class="section-label fade-up">Core Features</div>
-    <h2 class="section-title fade-up">Everything you need<br>to elevate your game</h2>
+    <div class="section-label fade-up" data-i18n="feat_label">Core Features</div>
+    <h2 class="section-title fade-up" data-i18n="feat_title">Everything you need<br>to elevate your game</h2>
 
     <div class="feature-grid">
       <div class="feature-card fade-up delay-1">
@@ -970,24 +995,24 @@ footer {
           <!-- Brain/AI icon -->
           <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"/><path d="M9 21h6M10 21v1M14 21v1"/><path d="M12 2v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/></svg>
         </div>
-        <h3>AI-Powered Plans</h3>
-        <p>Tell us your position, skills, and schedule. Our AI builds a training program tailored specifically to your game.</p>
+        <h3 data-i18n="feat1_title">AI-Powered Plans</h3>
+        <p data-i18n="feat1_desc">Tell us your position, skills, and schedule. Our AI builds a training program tailored specifically to your game.</p>
       </div>
       <div class="feature-card fade-up delay-2">
         <div class="feature-icon">
           <!-- Chart/Analytics icon -->
           <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>
         </div>
-        <h3>Track Every Rep</h3>
-        <p>Log every session, track shooting percentages, and watch your skills grow over time with detailed analytics.</p>
+        <h3 data-i18n="feat2_title">Track Every Rep</h3>
+        <p data-i18n="feat2_desc">Log every session, track shooting percentages, and watch your skills grow over time with detailed analytics.</p>
       </div>
       <div class="feature-card fade-up delay-3">
         <div class="feature-icon">
           <!-- Target/Coaching icon -->
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
         </div>
-        <h3>Guided Coaching</h3>
-        <p>Step-by-step instructions through every drill. Like having a personal trainer in your pocket, on your schedule.</p>
+        <h3 data-i18n="feat3_title">Guided Coaching</h3>
+        <p data-i18n="feat3_desc">Step-by-step instructions through every drill. Like having a personal trainer in your pocket, on your schedule.</p>
       </div>
     </div>
   </div>
@@ -996,52 +1021,52 @@ footer {
 <!-- Deep Dive -->
 <section class="deep-dive" id="how-it-works">
   <div class="container">
-    <div class="section-label fade-up">How It Works</div>
-    <h2 class="section-title fade-up">Your game.<br>Your plan. Your pace.</h2>
+    <div class="section-label fade-up" data-i18n="how_label">How It Works</div>
+    <h2 class="section-title fade-up" data-i18n="how_title">Your game.<br>Your plan. Your pace.</h2>
 
     <!-- Block 1: Onboarding - Position Selection -->
     <div class="dive-block fade-up">
       <div class="dive-text">
-        <div class="dive-label">Personalized</div>
-        <h3 class="dive-title">Knows Your Game</h3>
-        <p class="dive-desc">Point guard or center. Shooter or slasher. Tell Baller about your position, strengths, and weaknesses — and AI designs a plan that targets exactly what you need to improve.</p>
+        <div class="dive-label" data-i18n="dive1_label">Personalized</div>
+        <h3 class="dive-title" data-i18n="dive1_title">Knows Your Game</h3>
+        <p class="dive-desc" data-i18n="dive1_desc">Point guard or center. Shooter or slasher. Tell Baller about your position, strengths, and weaknesses — and AI designs a plan that targets exactly what you need to improve.</p>
       </div>
       <div class="dive-visual">
         <div class="dive-img">
           <div class="app-mock mock-onboard">
-            <div class="mock-header">What's your position?</div>
-            <div class="mock-sub">This helps AI tailor your training plan</div>
+            <div class="mock-header" data-i18n="mock1_header">What's your position?</div>
+            <div class="mock-sub" data-i18n="mock1_sub">This helps AI tailor your training plan</div>
             <div class="mock-options">
               <div class="mock-option">
                 <div class="mock-option-icon">PG</div>
                 <div class="mock-option-text">
-                  <div class="mock-option-title">Point Guard</div>
-                  <div class="mock-option-desc">Playmaking &middot; Court vision</div>
+                  <div class="mock-option-title" data-i18n="mock1_pg">Point Guard</div>
+                  <div class="mock-option-desc" data-i18n="mock1_pg_desc">Playmaking &middot; Court vision</div>
                 </div>
               </div>
               <div class="mock-option selected">
                 <div class="mock-option-icon">SG</div>
                 <div class="mock-option-text">
-                  <div class="mock-option-title">Shooting Guard</div>
-                  <div class="mock-option-desc">Scoring &middot; Off-ball movement</div>
+                  <div class="mock-option-title" data-i18n="mock1_sg">Shooting Guard</div>
+                  <div class="mock-option-desc" data-i18n="mock1_sg_desc">Scoring &middot; Off-ball movement</div>
                 </div>
               </div>
               <div class="mock-option">
                 <div class="mock-option-icon">SF</div>
                 <div class="mock-option-text">
-                  <div class="mock-option-title">Small Forward</div>
-                  <div class="mock-option-desc">Versatile &middot; Two-way play</div>
+                  <div class="mock-option-title" data-i18n="mock1_sf">Small Forward</div>
+                  <div class="mock-option-desc" data-i18n="mock1_sf_desc">Versatile &middot; Two-way play</div>
                 </div>
               </div>
               <div class="mock-option">
                 <div class="mock-option-icon">PF</div>
                 <div class="mock-option-text">
-                  <div class="mock-option-title">Power Forward</div>
-                  <div class="mock-option-desc">Post game &middot; Rebounding</div>
+                  <div class="mock-option-title" data-i18n="mock1_pf">Power Forward</div>
+                  <div class="mock-option-desc" data-i18n="mock1_pf_desc">Post game &middot; Rebounding</div>
                 </div>
               </div>
             </div>
-            <div class="mock-btn">Continue</div>
+            <div class="mock-btn" data-i18n="mock1_btn">Continue</div>
           </div>
         </div>
       </div>
@@ -1050,9 +1075,9 @@ footer {
     <!-- Block 2: Calendar View -->
     <div class="dive-block fade-up">
       <div class="dive-text">
-        <div class="dive-label">Adaptive</div>
-        <h3 class="dive-title">Every Day, Planned</h3>
-        <p class="dive-desc">A smart training calendar that adapts to your life. Set your available days, session length, and rest preferences — Baller fills in the rest with the right drills at the right intensity.</p>
+        <div class="dive-label" data-i18n="dive2_label">Adaptive</div>
+        <h3 class="dive-title" data-i18n="dive2_title">Every Day, Planned</h3>
+        <p class="dive-desc" data-i18n="dive2_desc">A smart training calendar that adapts to your life. Set your available days, session length, and rest preferences — Baller fills in the rest with the right drills at the right intensity.</p>
       </div>
       <div class="dive-visual">
         <div class="dive-img">
@@ -1071,14 +1096,14 @@ footer {
             <div class="mock-cal-agenda">
               <div class="mock-cal-item">
                 <div>
-                  <div class="mock-cal-item-text">Ball Handling + Shooting</div>
-                  <div class="mock-cal-item-sub">45 min &middot; Medium intensity</div>
+                  <div class="mock-cal-item-text" data-i18n="mock2_item1">Ball Handling + Shooting</div>
+                  <div class="mock-cal-item-sub" data-i18n="mock2_item1_sub">45 min &middot; Medium intensity</div>
                 </div>
               </div>
               <div class="mock-cal-item rest-item">
                 <div>
-                  <div class="mock-cal-item-text">Tomorrow: Rest Day</div>
-                  <div class="mock-cal-item-sub">Recovery &middot; Stretch recommended</div>
+                  <div class="mock-cal-item-text" data-i18n="mock2_item2">Tomorrow: Rest Day</div>
+                  <div class="mock-cal-item-sub" data-i18n="mock2_item2_sub">Recovery &middot; Stretch recommended</div>
                 </div>
               </div>
             </div>
@@ -1090,48 +1115,48 @@ footer {
     <!-- Block 3: Training Session -->
     <div class="dive-block fade-up">
       <div class="dive-text">
-        <div class="dive-label">In The Gym</div>
-        <h3 class="dive-title">Real-Time Coaching</h3>
-        <p class="dive-desc">Hit the court and Baller walks you through every drill, set, and rep. Track your makes, log your RPE, and get instant feedback — all hands-free with voice commands.</p>
+        <div class="dive-label" data-i18n="dive3_label">In The Gym</div>
+        <h3 class="dive-title" data-i18n="dive3_title">Real-Time Coaching</h3>
+        <p class="dive-desc" data-i18n="dive3_desc">Hit the court and Baller walks you through every drill, set, and rep. Track your makes, log your RPE, and get instant feedback — all hands-free with voice commands.</p>
       </div>
       <div class="dive-visual">
         <div class="dive-img">
           <div class="app-mock mock-train">
             <div class="mock-train-top">
-              <div class="mock-train-title">Shooting Drill</div>
-              <div class="mock-train-badge">Set 2 / 4</div>
+              <div class="mock-train-title" data-i18n="mock3_title">Shooting Drill</div>
+              <div class="mock-train-badge" data-i18n="mock3_badge">Set 2 / 4</div>
             </div>
             <div class="mock-drill">
               <div class="mock-drill-header">
-                <div class="mock-drill-name">Catch &amp; Shoot — Corner 3</div>
+                <div class="mock-drill-name" data-i18n="mock3_drill1">Catch &amp; Shoot — Corner 3</div>
                 <div class="mock-drill-sets">10 / 10</div>
               </div>
               <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:100%"></div></div>
             </div>
             <div class="mock-drill current">
               <div class="mock-drill-header">
-                <div class="mock-drill-name">Pull-Up Midrange</div>
+                <div class="mock-drill-name" data-i18n="mock3_drill2">Pull-Up Midrange</div>
                 <div class="mock-drill-sets">6 / 10</div>
               </div>
               <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:60%"></div></div>
             </div>
             <div class="mock-drill">
               <div class="mock-drill-header">
-                <div class="mock-drill-name">Free Throw Routine</div>
+                <div class="mock-drill-name" data-i18n="mock3_drill3">Free Throw Routine</div>
                 <div class="mock-drill-sets">0 / 15</div>
               </div>
               <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:0%"></div></div>
             </div>
             <div class="mock-drill">
               <div class="mock-drill-header">
-                <div class="mock-drill-name">Step-Back Three</div>
+                <div class="mock-drill-name" data-i18n="mock3_drill4">Step-Back Three</div>
                 <div class="mock-drill-sets">0 / 10</div>
               </div>
               <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:0%"></div></div>
             </div>
             <div class="mock-voice">
               <div class="mock-voice-dot"></div>
-              <div class="mock-voice-text">"Made it"</div>
+              <div class="mock-voice-text" data-i18n="mock3_voice">"Made it"</div>
               <div class="mock-voice-waves">
                 <span></span><span></span><span></span><span></span><span></span>
               </div>
@@ -1147,11 +1172,11 @@ footer {
 <section class="cta-section" id="download">
   <div class="cta-glow" aria-hidden="true"></div>
   <div class="container">
-    <h2 class="cta-title fade-up">Ready to level up?</h2>
-    <p class="cta-sub fade-up">Download Baller and start training smarter today.</p>
+    <h2 class="cta-title fade-up" data-i18n="cta_title">Ready to level up?</h2>
+    <p class="cta-sub fade-up" data-i18n="cta_sub">Download Baller and start training smarter today.</p>
     <a href="#" class="btn-primary fade-up">
       <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-      Download on App Store
+      <span data-i18n="cta_btn">Download on App Store</span>
     </a>
   </div>
 </section>
@@ -1162,11 +1187,11 @@ footer {
     <div class="footer-inner">
       <div class="footer-logo"><img src="./logo.png" alt="Baller" class="footer-logo-img"><span>Baller</span></div>
       <div class="footer-links">
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/terms-of-service">Terms of Service</a>
-        <a href="mailto:sunyaozhuo@126.com">Contact</a>
+        <a href="/privacy-policy" data-i18n="footer_privacy">Privacy Policy</a>
+        <a href="/terms-of-service" data-i18n="footer_terms">Terms of Service</a>
+        <a href="mailto:sunyaozhuo@126.com" data-i18n="footer_contact">Contact</a>
       </div>
-      <p class="footer-copy">&copy; 2026 Baller. All rights reserved.</p>
+      <p class="footer-copy" data-i18n="footer_copy">&copy; 2026 Baller. All rights reserved.</p>
     </div>
   </div>
 </footer>
@@ -1182,6 +1207,154 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
 document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ── i18n ──
+const i18n = {
+  en: {
+    nav_features: 'Features',
+    nav_how: 'How It Works',
+    nav_download: 'Download',
+    hero_badge: 'AI-Powered Training',
+    hero_title: 'Train Smarter.<br>Play Harder.',
+    hero_sub: 'Your AI basketball trainer that builds personalized training plans around your game, your schedule, and your goals.',
+    hero_cta: 'Download on App Store',
+    hero_learn: 'Learn More',
+    phone_title: "Today's Training",
+    phone_sub: 'Ball Handling &middot; 45 min &middot; Medium',
+    phone_skill1: '3-Point Shooting',
+    phone_skill2: 'Ball Handling',
+    phone_skill3: 'Finishing',
+    phone_skill4: 'Defense',
+    feat_label: 'Core Features',
+    feat_title: 'Everything you need<br>to elevate your game',
+    feat1_title: 'AI-Powered Plans',
+    feat1_desc: 'Tell us your position, skills, and schedule. Our AI builds a training program tailored specifically to your game.',
+    feat2_title: 'Track Every Rep',
+    feat2_desc: 'Log every session, track shooting percentages, and watch your skills grow over time with detailed analytics.',
+    feat3_title: 'Guided Coaching',
+    feat3_desc: 'Step-by-step instructions through every drill. Like having a personal trainer in your pocket, on your schedule.',
+    how_label: 'How It Works',
+    how_title: 'Your game.<br>Your plan. Your pace.',
+    dive1_label: 'Personalized',
+    dive1_title: 'Knows Your Game',
+    dive1_desc: 'Point guard or center. Shooter or slasher. Tell Baller about your position, strengths, and weaknesses — and AI designs a plan that targets exactly what you need to improve.',
+    mock1_header: "What's your position?",
+    mock1_sub: 'This helps AI tailor your training plan',
+    mock1_pg: 'Point Guard',
+    mock1_pg_desc: 'Playmaking &middot; Court vision',
+    mock1_sg: 'Shooting Guard',
+    mock1_sg_desc: 'Scoring &middot; Off-ball movement',
+    mock1_sf: 'Small Forward',
+    mock1_sf_desc: 'Versatile &middot; Two-way play',
+    mock1_pf: 'Power Forward',
+    mock1_pf_desc: 'Post game &middot; Rebounding',
+    mock1_btn: 'Continue',
+    dive2_label: 'Adaptive',
+    dive2_title: 'Every Day, Planned',
+    dive2_desc: 'A smart training calendar that adapts to your life. Set your available days, session length, and rest preferences — Baller fills in the rest with the right drills at the right intensity.',
+    mock2_item1: 'Ball Handling + Shooting',
+    mock2_item1_sub: '45 min &middot; Medium intensity',
+    mock2_item2: 'Tomorrow: Rest Day',
+    mock2_item2_sub: 'Recovery &middot; Stretch recommended',
+    dive3_label: 'In The Gym',
+    dive3_title: 'Real-Time Coaching',
+    dive3_desc: 'Hit the court and Baller walks you through every drill, set, and rep. Track your makes, log your RPE, and get instant feedback — all hands-free with voice commands.',
+    mock3_title: 'Shooting Drill',
+    mock3_badge: 'Set 2 / 4',
+    mock3_drill1: 'Catch &amp; Shoot — Corner 3',
+    mock3_drill2: 'Pull-Up Midrange',
+    mock3_drill3: 'Free Throw Routine',
+    mock3_drill4: 'Step-Back Three',
+    mock3_voice: '"Made it"',
+    cta_title: 'Ready to level up?',
+    cta_sub: 'Download Baller and start training smarter today.',
+    cta_btn: 'Download on App Store',
+    footer_privacy: 'Privacy Policy',
+    footer_terms: 'Terms of Service',
+    footer_contact: 'Contact',
+    footer_copy: '&copy; 2026 Baller. All rights reserved.',
+  },
+  zh: {
+    nav_features: '功能',
+    nav_how: '使用方式',
+    nav_download: '下载',
+    hero_badge: 'AI 智能训练',
+    hero_title: '更聪明地训练。<br>更强势地上场。',
+    hero_sub: '你的 AI 篮球教练，根据你的位置、时间和目标，量身定制专属训练计划。',
+    hero_cta: '在 App Store 下载',
+    hero_learn: '了解更多',
+    phone_title: '今日训练',
+    phone_sub: '控球 &middot; 45 分钟 &middot; 中等强度',
+    phone_skill1: '三分投射',
+    phone_skill2: '控球',
+    phone_skill3: '终结能力',
+    phone_skill4: '防守',
+    feat_label: '核心功能',
+    feat_title: '提升球技<br>所需的一切',
+    feat1_title: 'AI 智能计划',
+    feat1_desc: '告诉我们你的位置、技能和时间安排，AI 会为你量身打造专属训练方案。',
+    feat2_title: '追踪每一次练习',
+    feat2_desc: '记录每次训练，追踪投篮命中率，通过详细的数据分析见证你的成长。',
+    feat3_title: '引导式训练',
+    feat3_desc: '每个训练项目都有详细的分步指导，就像口袋里的私人教练，随时随地按你的节奏训练。',
+    how_label: '使用方式',
+    how_title: '你的比赛。<br>你的计划。你的节奏。',
+    dive1_label: '个性化',
+    dive1_title: '了解你的比赛风格',
+    dive1_desc: '控卫还是中锋，投手还是突破手。告诉 Baller 你的位置、优势和弱点，AI 会设计一套精准提升你短板的训练方案。',
+    mock1_header: '你打什么位置？',
+    mock1_sub: '这将帮助 AI 定制你的训练计划',
+    mock1_pg: '控球后卫',
+    mock1_pg_desc: '组织进攻 &middot; 场上视野',
+    mock1_sg: '得分后卫',
+    mock1_sg_desc: '得分 &middot; 无球跑动',
+    mock1_sf: '小前锋',
+    mock1_sf_desc: '全能 &middot; 攻防一体',
+    mock1_pf: '大前锋',
+    mock1_pf_desc: '低位技术 &middot; 篮板',
+    mock1_btn: '继续',
+    dive2_label: '自适应',
+    dive2_title: '每一天，安排就绪',
+    dive2_desc: '智能训练日历，适配你的生活节奏。设置可用时间、训练时长和休息偏好，Baller 会用合适的训练和强度填满你的日程。',
+    mock2_item1: '控球 + 投篮',
+    mock2_item1_sub: '45 分钟 &middot; 中等强度',
+    mock2_item2: '明天：休息日',
+    mock2_item2_sub: '恢复 &middot; 建议拉伸',
+    dive3_label: '在球馆里',
+    dive3_title: '实时指导',
+    dive3_desc: '上场后 Baller 逐步引导你完成每个训练、组数和次数。记录命中，评估 RPE，获得即时反馈——支持语音指令，解放双手。',
+    mock3_title: '投篮训练',
+    mock3_badge: '第 2 组 / 共 4 组',
+    mock3_drill1: '接球投篮 — 底角三分',
+    mock3_drill2: '急停中距离',
+    mock3_drill3: '罚球练习',
+    mock3_drill4: '后撤步三分',
+    mock3_voice: '"投进了"',
+    cta_title: '准备好提升了吗？',
+    cta_sub: '下载 Baller，今天就开始更聪明地训练。',
+    cta_btn: '在 App Store 下载',
+    footer_privacy: '隐私政策',
+    footer_terms: '服务条款',
+    footer_contact: '联系我们',
+    footer_copy: '&copy; 2026 Baller. 保留所有权利。',
+  }
+};
+
+function setLang(lang) {
+  const texts = i18n[lang];
+  if (!texts) return;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (texts[key] !== undefined) el.innerHTML = texts[key];
+  });
+  document.documentElement.lang = lang;
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
+  localStorage.setItem('baller-lang', lang);
+}
+
+// Apply saved language on load (default: en)
+setLang(localStorage.getItem('baller-lang') || 'en');
 
 // Subtle parallax on glow orbs when mouse moves (desktop only)
 if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
