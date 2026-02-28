@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baller — Your AI Basketball Trainer</title>
+<meta name="description" content="AI-powered basketball training app. Personalized plans, guided training, progress tracking. Train smarter, play harder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #050508;
+  --text: #e8e8ed;
+  --text-secondary: #7a7a85;
+  --brand: #4A8CB5;
+  --brand-light: #6BB0D6;
+  --accent: #38B4A0;
+  --card-bg: rgba(255, 255, 255, 0.03);
+  --card-border: rgba(255, 255, 255, 0.06);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── Noise Texture Overlay ── */
+.noise {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* ── Subtle Grid ── */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, black 20%, transparent 70%);
+}
+
+/* ── Animated Glow Orbs ── */
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.glow-1 {
+  width: 900px; height: 700px;
+  background: radial-gradient(circle, rgba(74,140,181,0.22) 0%, rgba(56,180,160,0.06) 40%, transparent 70%);
+  top: -250px; left: 50%; transform: translateX(-50%);
+  animation: glow-float-1 12s ease-in-out infinite;
+}
+
+.glow-2 {
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(56,180,160,0.14) 0%, rgba(74,140,181,0.04) 50%, transparent 70%);
+  top: 80px; right: -250px;
+  animation: glow-float-2 15s ease-in-out infinite;
+}
+
+.glow-3 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(74,140,181,0.12) 0%, transparent 70%);
+  top: -80px; left: -250px;
+  animation: glow-float-3 18s ease-in-out infinite;
+}
+
+@keyframes glow-float-1 {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  33% { transform: translateX(-48%) translateY(-20px); }
+  66% { transform: translateX(-52%) translateY(15px); }
+}
+
+@keyframes glow-float-2 {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  40% { transform: translateY(-30px) translateX(-15px); }
+  70% { transform: translateY(10px) translateX(10px); }
+}
+
+@keyframes glow-float-3 {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(20px) translateX(20px); }
+}
+
+/* ── Hero Radial Light Beam ── */
+.hero-beam {
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120%;
+  height: 100%;
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 30%,
+    rgba(74,140,181,0.06) 40%,
+    rgba(56,180,160,0.04) 50%,
+    rgba(74,140,181,0.06) 60%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(5,5,8,0.7);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+}
+
+.nav-logo-img {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+}
+
+.nav-logo-text {
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff, var(--brand));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-links a {
+  color: var(--text-secondary); text-decoration: none;
+  font-size: 14px; font-weight: 500;
+  transition: color 0.2s ease-out;
+  cursor: pointer;
+}
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text) !important;
+  padding: 8px 20px; border-radius: 8px;
+  font-size: 13px !important;
+  transition: all 0.2s ease-out !important;
+  cursor: pointer;
+}
+.nav-cta:hover {
+  background: rgba(255,255,255,0.14) !important;
+  border-color: rgba(255,255,255,0.2) !important;
+}
+
+/* ── Section Commons ── */
+section { position: relative; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: clip;
+  padding-top: 80px;
+}
+
+h1 br { display: block; }
+
+.hero-content { position: relative; z-index: 2; padding: 0 24px; max-width: 1100px; width: 100%; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 18px;
+  border-radius: 100px;
+  background: rgba(74,140,181,0.08);
+  border: 1px solid rgba(74,140,181,0.2);
+  font-size: 13px; font-weight: 500;
+  color: var(--brand-light);
+  margin-bottom: 32px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hero-badge .badge-dot {
+  width: 6px; height: 6px;
+  background: var(--brand);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--brand), 0 0 20px rgba(74,140,181,0.3);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px var(--brand), 0 0 20px rgba(74,140,181,0.3); }
+  50% { opacity: 0.7; box-shadow: 0 0 6px var(--brand), 0 0 12px rgba(74,140,181,0.15); }
+}
+
+h1 {
+  font-size: clamp(44px, 7vw, 84px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -3px;
+  margin-bottom: 24px;
+  padding-bottom: 4px;
+  background: linear-gradient(180deg, #ffffff 20%, rgba(255,255,255,0.35) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(16px, 2vw, 19px);
+  color: var(--text-secondary);
+  max-width: 500px; margin: 0 auto 44px;
+  line-height: 1.75;
+}
+
+.hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px;
+  background: #fff; color: #000;
+  border-radius: 12px; border: none;
+  font-size: 15px; font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  transition: all 0.25s ease-out;
+  cursor: pointer;
+  position: relative;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 40px rgba(255,255,255,0.12), 0 0 60px rgba(74,140,181,0.15);
+}
+
+.btn-primary svg { width: 20px; height: 20px; }
+
+.btn-ghost {
+  display: inline-flex; align-items: center;
+  padding: 14px 28px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  font-size: 15px; font-weight: 500;
+  font-family: inherit;
+  text-decoration: none;
+  transition: all 0.25s ease-out;
+  cursor: pointer;
+}
+.btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+
+/* ── Phone Mockup ── */
+.hero-mockup {
+  margin-top: 72px;
+  position: relative;
+  display: flex; justify-content: center;
+}
+
+/* Dramatic backglow behind phone */
+.phone-glow {
+  position: absolute;
+  width: 400px; height: 500px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, rgba(74,140,181,0.2) 0%, rgba(56,180,160,0.08) 40%, transparent 70%);
+  filter: blur(60px);
+  pointer-events: none;
+  animation: phone-glow-pulse 6s ease-in-out infinite;
+}
+
+@keyframes phone-glow-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+.phone-frame {
+  width: 280px;
+  height: 580px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  border-radius: 40px;
+  border: 1px solid rgba(255,255,255,0.1);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.5px rgba(255,255,255,0.05),
+    0 0 100px rgba(74,140,181,0.15),
+    0 40px 80px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+  z-index: 2;
+}
+
+.phone-screen {
+  position: absolute;
+  inset: 8px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #0d1117 0%, #161b22 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+}
+
+.phone-screen-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--brand), var(--accent));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 20px rgba(74,140,181,0.3);
+}
+
+.phone-screen-icon svg {
+  width: 24px; height: 24px;
+  fill: #fff;
+}
+
+.phone-screen-title {
+  font-size: 16px; font-weight: 700; color: #fff;
+}
+
+.phone-screen-sub {
+  font-size: 11px; color: var(--text-secondary); text-align: center;
+}
+
+.phone-screen-bars {
+  width: 100%; margin-top: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 0 8px;
+}
+
+.phone-bar {
+  height: 6px; border-radius: 3px;
+  background: rgba(255,255,255,0.06);
+  position: relative; overflow: hidden;
+}
+
+.phone-bar-fill {
+  position: absolute; left: 0; top: 0; height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+}
+
+.phone-bar-label {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--text-secondary);
+  margin-bottom: -4px;
+}
+
+/* ── Features ── */
+.features { padding: 140px 0; position: relative; }
+
+.features-glow {
+  position: absolute; width: 800px; height: 500px;
+  background: radial-gradient(ellipse, rgba(74,140,181,0.08) 0%, rgba(56,180,160,0.03) 40%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  filter: blur(120px);
+  pointer-events: none;
+}
+
+.section-label {
+  font-size: 13px; font-weight: 600;
+  color: var(--brand-light);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: clamp(32px, 5vw, 50px);
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: -1.5px;
+  margin-bottom: 64px;
+  background: linear-gradient(180deg, #fff 30%, rgba(255,255,255,0.45) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  position: relative; z-index: 2;
+}
+
+.feature-card {
+  padding: 36px 28px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.35s ease-out;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shimmer top-border on hover */
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(74,140,181,0.5), rgba(56,180,160,0.3), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+
+.feature-card:hover::before { opacity: 1; }
+
+.feature-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(74,140,181,0.15);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 40px rgba(74,140,181,0.05);
+}
+
+.feature-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(74,140,181,0.12), rgba(56,180,160,0.08));
+  border: 1px solid rgba(74,140,181,0.18);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+}
+
+.feature-icon svg {
+  width: 24px; height: 24px;
+  stroke: var(--brand-light);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feature-card h3 {
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+
+.feature-card p {
+  font-size: 14px; color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+/* ── Deep Dive ── */
+.deep-dive { padding: 80px 0 140px; }
+
+.dive-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  padding: 80px 0;
+  position: relative;
+}
+
+.dive-block:not(:last-child) {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.dive-block:nth-child(even) .dive-visual { order: -1; }
+
+.dive-label {
+  font-size: 12px; font-weight: 600;
+  color: var(--brand-light);
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  margin-bottom: 16px;
+}
+
+.dive-title {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+  line-height: 1.12;
+}
+
+.dive-desc {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  max-width: 440px;
+}
+
+.dive-visual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.dive-img {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 4/3;
+  background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s ease-out;
+}
+
+.dive-img:hover {
+  border-color: rgba(74,140,181,0.15);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2), 0 0 40px rgba(74,140,181,0.04);
+}
+
+.dive-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 40%, rgba(74,140,181,0.06), transparent 60%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Rich App Mockup Screens ── */
+.app-mock {
+  position: absolute; inset: 0;
+  padding: 24px;
+  display: flex; flex-direction: column;
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  z-index: 1;
+}
+
+/* -- Onboarding Mock -- */
+.mock-onboard .mock-header {
+  font-size: 14px; font-weight: 700; color: #fff;
+  margin-bottom: 4px;
+}
+.mock-onboard .mock-sub {
+  font-size: 10px; color: rgba(255,255,255,0.35);
+  margin-bottom: 20px;
+}
+.mock-onboard .mock-options {
+  display: flex; flex-direction: column; gap: 8px;
+  flex: 1;
+}
+.mock-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: all 0.3s;
+}
+.mock-option.selected {
+  background: rgba(74,140,181,0.12);
+  border-color: rgba(74,140,181,0.3);
+}
+.mock-option-icon {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.mock-option.selected .mock-option-icon {
+  background: rgba(74,140,181,0.2);
+}
+.mock-option-text {
+  display: flex; flex-direction: column; gap: 1px;
+}
+.mock-option-title {
+  font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.85);
+}
+.mock-option-desc {
+  font-size: 9px; color: rgba(255,255,255,0.3);
+}
+.mock-onboard .mock-btn {
+  margin-top: auto;
+  padding: 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand), var(--accent));
+  text-align: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+}
+
+/* -- Calendar Mock -- */
+.mock-cal .mock-cal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.mock-cal .mock-cal-month {
+  font-size: 13px; font-weight: 700; color: #fff;
+}
+.mock-cal .mock-cal-nav {
+  display: flex; gap: 8px;
+}
+.mock-cal .mock-cal-nav span {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: rgba(255,255,255,0.4);
+}
+.mock-cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 4px; text-align: center;
+  margin-bottom: 16px;
+}
+.mock-cal-grid .day-label {
+  font-size: 8px; color: rgba(255,255,255,0.25);
+  padding-bottom: 4px; font-weight: 600;
+}
+.mock-cal-grid .day {
+  aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  font-size: 9px; color: rgba(255,255,255,0.5);
+}
+.mock-cal-grid .day.active {
+  background: rgba(74,140,181,0.2);
+  color: var(--brand-light);
+  font-weight: 600;
+}
+.mock-cal-grid .day.today {
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+}
+.mock-cal-grid .day.rest {
+  color: rgba(255,255,255,0.15);
+}
+.mock-cal-agenda {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-top: auto;
+}
+.mock-cal-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.03);
+  border-left: 3px solid var(--brand);
+}
+.mock-cal-item.rest-item { border-left-color: rgba(255,255,255,0.1); }
+.mock-cal-item-text {
+  font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.7);
+}
+.mock-cal-item-sub {
+  font-size: 8px; color: rgba(255,255,255,0.3);
+}
+
+/* -- Training Session Mock -- */
+.mock-train .mock-train-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.mock-train .mock-train-title {
+  font-size: 13px; font-weight: 700; color: #fff;
+}
+.mock-train .mock-train-badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(56,180,160,0.15);
+  border: 1px solid rgba(56,180,160,0.25);
+  font-size: 9px; font-weight: 600; color: var(--accent);
+}
+.mock-drill {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.05);
+  margin-bottom: 6px;
+}
+.mock-drill.current {
+  background: rgba(74,140,181,0.08);
+  border-color: rgba(74,140,181,0.2);
+}
+.mock-drill-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 4px;
+}
+.mock-drill-name {
+  font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.8);
+}
+.mock-drill-sets {
+  font-size: 9px; color: rgba(255,255,255,0.3);
+}
+.mock-drill-progress {
+  height: 4px; border-radius: 2px;
+  background: rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+.mock-drill-progress-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+}
+.mock-train .mock-voice {
+  margin-top: auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.mock-voice-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+.mock-voice-text {
+  font-size: 10px; color: rgba(255,255,255,0.5);
+}
+.mock-voice-waves {
+  margin-left: auto;
+  display: flex; gap: 2px; align-items: center;
+}
+.mock-voice-waves span {
+  width: 2px; border-radius: 1px;
+  background: var(--accent);
+  opacity: 0.5;
+}
+.mock-voice-waves span:nth-child(1) { height: 8px; }
+.mock-voice-waves span:nth-child(2) { height: 14px; }
+.mock-voice-waves span:nth-child(3) { height: 10px; }
+.mock-voice-waves span:nth-child(4) { height: 16px; }
+.mock-voice-waves span:nth-child(5) { height: 6px; }
+
+/* ── CTA ── */
+.cta-section {
+  padding: 140px 0 100px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-glow {
+  position: absolute;
+  width: 900px; height: 600px;
+  background: radial-gradient(ellipse, rgba(74,140,181,0.14) 0%, rgba(56,180,160,0.05) 40%, transparent 60%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  filter: blur(120px);
+  pointer-events: none;
+  animation: glow-float-1 14s ease-in-out infinite;
+}
+
+.cta-title {
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+  position: relative; z-index: 2;
+  background: linear-gradient(180deg, #fff 20%, rgba(255,255,255,0.35) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cta-sub {
+  font-size: 18px;
+  color: var(--text-secondary);
+  margin-bottom: 44px;
+  position: relative; z-index: 2;
+}
+
+.cta-section .btn-primary { position: relative; z-index: 2; }
+
+/* ── Footer ── */
+footer {
+  padding: 40px 0;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-logo {
+  font-size: 16px; font-weight: 700;
+  color: var(--text-secondary);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.footer-logo-img {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+}
+
+.footer-links { display: flex; gap: 24px; }
+.footer-links a {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s ease-out;
+  cursor: pointer;
+}
+.footer-links a:hover { color: var(--text); }
+
+.footer-copy {
+  font-size: 12px;
+  color: rgba(255,255,255,0.2);
+  width: 100%;
+  text-align: center;
+  margin-top: 24px;
+}
+
+/* ── Scroll Animations ── */
+.fade-up {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-up.delay-1 { transition-delay: 0.1s; }
+.fade-up.delay-2 { transition-delay: 0.2s; }
+.fade-up.delay-3 { transition-delay: 0.3s; }
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fade-up { opacity: 1; transform: none; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a:not(.nav-cta) { display: none; }
+
+  h1 { letter-spacing: -2px; }
+
+  .feature-grid { grid-template-columns: 1fr; gap: 16px; }
+
+  .dive-block {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 60px 0;
+  }
+  .dive-block:nth-child(even) .dive-visual { order: 0; }
+
+  .phone-frame { width: 240px; height: 500px; }
+  .phone-glow { width: 300px; height: 400px; }
+
+
+
+  .glow-1 { width: 500px; height: 400px; }
+  .glow-2 { width: 400px; height: 400px; }
+  .glow-3 { width: 350px; height: 350px; }
+}
+
+@media (max-width: 480px) {
+  .hero-buttons { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-ghost { width: 100%; max-width: 280px; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- Noise texture overlay -->
+<div class="noise" aria-hidden="true"></div>
+
+<!-- Subtle grid background -->
+<div class="grid-bg" aria-hidden="true"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo"><img src="./logo.png" alt="Baller" class="nav-logo-img"><span class="nav-logo-text">Baller</span></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#download" class="nav-cta">Download</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-beam" aria-hidden="true"></div>
+  <div class="glow glow-1" aria-hidden="true"></div>
+  <div class="glow glow-2" aria-hidden="true"></div>
+  <div class="glow glow-3" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      AI-Powered Training
+    </div>
+    <h1>Train Smarter.<br>Play Harder.</h1>
+    <p class="hero-sub">Your AI basketball trainer that builds personalized training plans around your game, your schedule, and your goals.</p>
+
+    <div class="hero-buttons">
+      <a href="#" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download on App Store
+      </a>
+      <a href="#features" class="btn-ghost">Learn More</a>
+    </div>
+
+    <div class="hero-mockup">
+      <div class="phone-glow" aria-hidden="true"></div>
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-screen-icon">
+            <img src="./logo.png" alt="" style="width:36px;height:36px;border-radius:10px;">
+          </div>
+          <div class="phone-screen-title">Today's Training</div>
+          <div class="phone-screen-sub">Ball Handling &middot; 45 min &middot; Medium</div>
+          <div class="phone-screen-bars">
+            <div class="phone-bar-label"><span>3-Point Shooting</span><span>4/5</span></div>
+            <div class="phone-bar"><div class="phone-bar-fill" style="width:80%"></div></div>
+            <div class="phone-bar-label"><span>Ball Handling</span><span>3/5</span></div>
+            <div class="phone-bar"><div class="phone-bar-fill" style="width:60%"></div></div>
+            <div class="phone-bar-label"><span>Finishing</span><span>3/5</span></div>
+            <div class="phone-bar"><div class="phone-bar-fill" style="width:60%"></div></div>
+            <div class="phone-bar-label"><span>Defense</span><span>2/5</span></div>
+            <div class="phone-bar"><div class="phone-bar-fill" style="width:40%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+  <div class="features-glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="section-label fade-up">Core Features</div>
+    <h2 class="section-title fade-up">Everything you need<br>to elevate your game</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card fade-up delay-1">
+        <div class="feature-icon">
+          <!-- Brain/AI icon -->
+          <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"/><path d="M9 21h6M10 21v1M14 21v1"/><path d="M12 2v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/></svg>
+        </div>
+        <h3>AI-Powered Plans</h3>
+        <p>Tell us your position, skills, and schedule. Our AI builds a training program tailored specifically to your game.</p>
+      </div>
+      <div class="feature-card fade-up delay-2">
+        <div class="feature-icon">
+          <!-- Chart/Analytics icon -->
+          <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>
+        </div>
+        <h3>Track Every Rep</h3>
+        <p>Log every session, track shooting percentages, and watch your skills grow over time with detailed analytics.</p>
+      </div>
+      <div class="feature-card fade-up delay-3">
+        <div class="feature-icon">
+          <!-- Target/Coaching icon -->
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <h3>Guided Coaching</h3>
+        <p>Step-by-step instructions through every drill. Like having a personal trainer in your pocket, on your schedule.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Deep Dive -->
+<section class="deep-dive" id="how-it-works">
+  <div class="container">
+    <div class="section-label fade-up">How It Works</div>
+    <h2 class="section-title fade-up">Your game.<br>Your plan. Your pace.</h2>
+
+    <!-- Block 1: Onboarding - Position Selection -->
+    <div class="dive-block fade-up">
+      <div class="dive-text">
+        <div class="dive-label">Personalized</div>
+        <h3 class="dive-title">Knows Your Game</h3>
+        <p class="dive-desc">Point guard or center. Shooter or slasher. Tell Baller about your position, strengths, and weaknesses — and AI designs a plan that targets exactly what you need to improve.</p>
+      </div>
+      <div class="dive-visual">
+        <div class="dive-img">
+          <div class="app-mock mock-onboard">
+            <div class="mock-header">What's your position?</div>
+            <div class="mock-sub">This helps AI tailor your training plan</div>
+            <div class="mock-options">
+              <div class="mock-option">
+                <div class="mock-option-icon">PG</div>
+                <div class="mock-option-text">
+                  <div class="mock-option-title">Point Guard</div>
+                  <div class="mock-option-desc">Playmaking &middot; Court vision</div>
+                </div>
+              </div>
+              <div class="mock-option selected">
+                <div class="mock-option-icon">SG</div>
+                <div class="mock-option-text">
+                  <div class="mock-option-title">Shooting Guard</div>
+                  <div class="mock-option-desc">Scoring &middot; Off-ball movement</div>
+                </div>
+              </div>
+              <div class="mock-option">
+                <div class="mock-option-icon">SF</div>
+                <div class="mock-option-text">
+                  <div class="mock-option-title">Small Forward</div>
+                  <div class="mock-option-desc">Versatile &middot; Two-way play</div>
+                </div>
+              </div>
+              <div class="mock-option">
+                <div class="mock-option-icon">PF</div>
+                <div class="mock-option-text">
+                  <div class="mock-option-title">Power Forward</div>
+                  <div class="mock-option-desc">Post game &middot; Rebounding</div>
+                </div>
+              </div>
+            </div>
+            <div class="mock-btn">Continue</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block 2: Calendar View -->
+    <div class="dive-block fade-up">
+      <div class="dive-text">
+        <div class="dive-label">Adaptive</div>
+        <h3 class="dive-title">Every Day, Planned</h3>
+        <p class="dive-desc">A smart training calendar that adapts to your life. Set your available days, session length, and rest preferences — Baller fills in the rest with the right drills at the right intensity.</p>
+      </div>
+      <div class="dive-visual">
+        <div class="dive-img">
+          <div class="app-mock mock-cal">
+            <div class="mock-cal-header">
+              <div class="mock-cal-month">March 2026</div>
+              <div class="mock-cal-nav"><span>&lt;</span><span>&gt;</span></div>
+            </div>
+            <div class="mock-cal-grid">
+              <div class="day-label">M</div><div class="day-label">T</div><div class="day-label">W</div><div class="day-label">T</div><div class="day-label">F</div><div class="day-label">S</div><div class="day-label">S</div>
+              <div class="day rest"></div><div class="day rest"></div><div class="day rest"></div><div class="day rest"></div><div class="day rest"></div><div class="day rest"></div><div class="day">1</div>
+              <div class="day active">2</div><div class="day">3</div><div class="day active">4</div><div class="day">5</div><div class="day active">6</div><div class="day rest">7</div><div class="day rest">8</div>
+              <div class="day active">9</div><div class="day">10</div><div class="day today">11</div><div class="day">12</div><div class="day active">13</div><div class="day rest">14</div><div class="day rest">15</div>
+              <div class="day active">16</div><div class="day">17</div><div class="day active">18</div><div class="day">19</div><div class="day active">20</div><div class="day rest">21</div><div class="day rest">22</div>
+            </div>
+            <div class="mock-cal-agenda">
+              <div class="mock-cal-item">
+                <div>
+                  <div class="mock-cal-item-text">Ball Handling + Shooting</div>
+                  <div class="mock-cal-item-sub">45 min &middot; Medium intensity</div>
+                </div>
+              </div>
+              <div class="mock-cal-item rest-item">
+                <div>
+                  <div class="mock-cal-item-text">Tomorrow: Rest Day</div>
+                  <div class="mock-cal-item-sub">Recovery &middot; Stretch recommended</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Block 3: Training Session -->
+    <div class="dive-block fade-up">
+      <div class="dive-text">
+        <div class="dive-label">In The Gym</div>
+        <h3 class="dive-title">Real-Time Coaching</h3>
+        <p class="dive-desc">Hit the court and Baller walks you through every drill, set, and rep. Track your makes, log your RPE, and get instant feedback — all hands-free with voice commands.</p>
+      </div>
+      <div class="dive-visual">
+        <div class="dive-img">
+          <div class="app-mock mock-train">
+            <div class="mock-train-top">
+              <div class="mock-train-title">Shooting Drill</div>
+              <div class="mock-train-badge">Set 2 / 4</div>
+            </div>
+            <div class="mock-drill">
+              <div class="mock-drill-header">
+                <div class="mock-drill-name">Catch &amp; Shoot — Corner 3</div>
+                <div class="mock-drill-sets">10 / 10</div>
+              </div>
+              <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:100%"></div></div>
+            </div>
+            <div class="mock-drill current">
+              <div class="mock-drill-header">
+                <div class="mock-drill-name">Pull-Up Midrange</div>
+                <div class="mock-drill-sets">6 / 10</div>
+              </div>
+              <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:60%"></div></div>
+            </div>
+            <div class="mock-drill">
+              <div class="mock-drill-header">
+                <div class="mock-drill-name">Free Throw Routine</div>
+                <div class="mock-drill-sets">0 / 15</div>
+              </div>
+              <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="mock-drill">
+              <div class="mock-drill-header">
+                <div class="mock-drill-name">Step-Back Three</div>
+                <div class="mock-drill-sets">0 / 10</div>
+              </div>
+              <div class="mock-drill-progress"><div class="mock-drill-progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="mock-voice">
+              <div class="mock-voice-dot"></div>
+              <div class="mock-voice-text">"Made it"</div>
+              <div class="mock-voice-waves">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="download">
+  <div class="cta-glow" aria-hidden="true"></div>
+  <div class="container">
+    <h2 class="cta-title fade-up">Ready to level up?</h2>
+    <p class="cta-sub fade-up">Download Baller and start training smarter today.</p>
+    <a href="#" class="btn-primary fade-up">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on App Store
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo"><img src="./logo.png" alt="Baller" class="footer-logo-img"><span>Baller</span></div>
+      <div class="footer-links">
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms-of-service">Terms of Service</a>
+        <a href="mailto:sunyaozhuo@126.com">Contact</a>
+      </div>
+      <p class="footer-copy">&copy; 2026 Baller. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll fade-in with stagger
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Subtle parallax on glow orbs when mouse moves (desktop only)
+if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const glows = document.querySelectorAll('.glow');
+  let ticking = false;
+  document.addEventListener('mousemove', (e) => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2;
+      const y = (e.clientY / window.innerHeight - 0.5) * 2;
+      glows.forEach((g, i) => {
+        const factor = (i + 1) * 8;
+        g.style.transform += '';
+        const base = getComputedStyle(g).transform;
+        g.style.marginLeft = `${x * factor}px`;
+        g.style.marginTop = `${y * factor}px`;
+      });
+      ticking = false;
+    });
+  });
+}
+</script>
+
+</body>
+</html>
